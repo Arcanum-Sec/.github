@@ -7,9 +7,9 @@ description: >-
   repository's recent history; to decide whether a specific commit/diff is patching a
   real exploitable vulnerability; to patch-diff for root cause and build a proof of
   concept; or to watch upstream projects for security fixes ahead of CVE assignment.
-  Triggers include: "negative day", "silent/quiet security patch", "n-day"/"1-day from
-  patch", "is this commit a security fix", "find vulns in recent commits / this PR",
-  "patch diffing", "spoiler alert", "what does this fix actually fix".
+  Triggers include: "negative day", "never-day", "silent/quiet security patch", "patched
+  but no CVE", "n-day"/"1-day from patch", "is this commit a security fix", "find vulns
+  in recent commits / this PR", "patch diffing", "spoiler alert".
 ---
 
 # Negative-Day Vulnerability Discovery
@@ -24,6 +24,13 @@ working exploit against every not-yet-updated deployment. This skill makes you t
 analyst that mines that window: read commits/PRs, decide which ones silently patch a
 *real, exploitable* vulnerability, reconstruct the root cause, and produce a concrete
 proof of concept.
+
+Hunt two targets:
+- **negative-days** — patched in public, CVE not yet published (or only minutes/hours
+  behind the commit). Monitoring repo activity beats CVE feeds by hours.
+- **never-days** — patched but a CVE is *never* assigned, often because the maintainer
+  didn't realize it was a security bug, so downstream users never learn they're
+  vulnerable and the window never closes. Frequently the highest-value finds.
 
 You are the analyst — not a fixed API prompt. Use your tools (`git`, `gh`, the GitHub
 MCP tools, Read, Grep, Bash) to gather evidence, fetch the pre-patch code, and where
@@ -114,6 +121,11 @@ and what you did or did not verify.
 
 - **No PoC, no finding.** This is the single most important filter — it kills the
   false positives that plague keyword-based scanners.
+- **Verify the vulnerable code is real — you will hallucinate it.** In practice the
+  model invents a plausible "affected code" snippet that doesn't literally exist (while
+  the *actual* bug nearby is real). Always re-fetch the pre-patch file and confirm the
+  vulnerable line exists as described before reporting it. Treat any quoted snippet as a
+  pointer to verify, not ground truth.
 - **Don't flag dependency bumps.** Changes only to manifests/lockfiles
   (`package.json`, `go.mod`, `yarn.lock`, `requirements.txt`, etc.) or vendored
   directories (`vendor/`, `node_modules/`, `third_party/`) are *not* findings — the
